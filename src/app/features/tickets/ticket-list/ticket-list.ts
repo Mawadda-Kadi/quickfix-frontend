@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
@@ -23,7 +23,10 @@ import { CategoryLabelPipe } from '../../../shared/pipes/category-label.pipe';
 })
 export class TicketListComponent implements OnInit {
 
-  tickets: TicketResponse[] = [];
+  tickets = signal<TicketResponse[]>([]);
+
+  loading = signal(true);
+  loadError = signal('');
 
   constructor(
     private ticketService: TicketService
@@ -34,14 +37,20 @@ export class TicketListComponent implements OnInit {
   }
 
   loadTickets(): void {
+    this.loading.set(true);
+    this.loadError.set('');
+
     this.ticketService.getAllTickets().subscribe({
       next: tickets => {
         console.log('Tickets vom Backend:', tickets);
-        this.tickets = tickets;
+        this.tickets.set(tickets);
+        this.loading.set(false);
       },
 
       error: error => {
         console.error('Fehler beim Laden der Tickets:', error);
+        this.loadError.set('Die Tickets konnten nicht geladen werden.');
+        this.loading.set(false);
       }
     });
   }

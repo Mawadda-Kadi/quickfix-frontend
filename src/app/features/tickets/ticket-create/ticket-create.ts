@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { TicketService } from '../ticket.service';
 import { Category, Priority, CreateTicketRequest } from '../ticket.model';
@@ -8,7 +8,7 @@ import { Category, Priority, CreateTicketRequest } from '../ticket.model';
 @Component({
   selector: 'app-ticket-create',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './ticket-create.html',
   styleUrl: './ticket-create.scss'
 })
@@ -28,6 +28,11 @@ export class TicketCreateComponent {
 
   createTicket(): void {
     this.createError = '';
+
+    if (!this.title.trim()) {
+      this.createError = 'Bitte einen Title eingeben.';
+      return; // no POST request is sent
+    }
 
     const request: CreateTicketRequest = {
       title: this.title,

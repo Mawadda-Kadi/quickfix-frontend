@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { CreateTicketRequest, TicketResponse } from './ticket.model';
+import { CommentResponse, CreateCommentRequest } from './comment.model';
 
 @Injectable({
   providedIn: 'root'
@@ -25,6 +26,22 @@ export class TicketService {
   createTicket(request: CreateTicketRequest): Observable<TicketResponse> {
     return this.http.post<TicketResponse>(
       this.apiUrl,
+      request
+    );
+  }
+
+  getComments(ticketId: number): Observable<CommentResponse[]> {
+    return this.http.get<CommentResponse[]>(
+      `${this.apiUrl}/${ticketId}/comments`
+    );
+  }
+
+  createComment(
+    ticketId: number,
+    request: CreateCommentRequest
+  ): Observable<CommentResponse> {
+    return this.http.post<CommentResponse>(
+      `${this.apiUrl}/${ticketId}/comments`,
       request
     );
   }
