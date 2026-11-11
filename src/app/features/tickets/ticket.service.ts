@@ -36,13 +36,37 @@ export class TicketService {
     );
   }
 
-  createComment(
-    ticketId: number,
-    request: CreateCommentRequest
-  ): Observable<CommentResponse> {
+  createComment(ticketId: number, request: CreateCommentRequest): Observable<CommentResponse> {
     return this.http.post<CommentResponse>(
       `${this.apiUrl}/${ticketId}/comments`,
       request
+    );
+  }
+
+  assignSupport(ticketId: number, assignedSupportId: number): Observable<TicketResponse> {
+    return this.http.patch<TicketResponse>(
+      `${this.apiUrl}/${ticketId}/resolve`, null,
+      {
+        params: { assignedSupportId }
+      }
+    );
+  }
+
+  resolveTicket(ticketId: number): Observable<TicketResponse> {
+    return this.http.patch<TicketResponse>(
+      `${this.apiUrl}/${ticketId}/resolve`, null
+    );
+  }
+
+  reopenTicket(ticketId: number): Observable<TicketResponse> {
+    return this.http.patch<TicketResponse>(
+      `${this.apiUrl}/${ticketId}/reopen`, null
+    );
+  }
+
+  closeTicket(ticketId: number): Observable<TicketResponse> {
+    return this.http.patch<TicketResponse>(
+      `${this.apiUrl}/${ticketId}/close`, null
     );
   }
 }

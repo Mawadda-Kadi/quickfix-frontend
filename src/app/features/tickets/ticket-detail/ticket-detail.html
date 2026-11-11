@@ -50,6 +50,7 @@
     {{ currentTicket.createdAt | date:'dd.MM.yyyy HH:mm' }}
   </p>
 
+
   <h2>Kommentare</h2>
 
   @if (comments().length === 0) {
@@ -82,7 +83,7 @@
   ></textarea>
 
   @if (commentError) {
-  <p>{{ commentError }}</p>
+    <p>{{ commentError }}</p>
   }
 
   <button
@@ -90,6 +91,96 @@
     (click)="createComment(currentTicket.id)">
     Kommentar speichern
   </button>
+
+  @if (actionError) {
+    <p>{{ actionError }}</p>
+  }
+
+  @if (actionLoading()) {
+    <p>Aktion wird ausgeführt...</p>
+  }
+
+  @if (canManageTicket()) {
+
+    <h2>Ticket-Aktionen</h2>
+
+    @if (currentTicket.status === 'OPEN') {
+
+      <h3>Support zuweisen</h3>
+
+      @if (supportUsersLoading()) {
+        <p>Support-Benutzer werden geladen...</p>
+      }
+
+      @if (supportUsersError()) {
+        <p>{{ supportUsersError() }}</p>
+      }
+
+      @if (!supportUsersLoading() && !supportUsersError()) {
+
+        <label for="supportUser">
+          Support-Mitarbeiter
+        </label>
+
+        <select
+          id="supportUser"
+          [(ngModel)]="selectedSupportId"
+          name="selectedSupportId"
+        >
+          <option [ngValue]="null">
+            Support auswählen
+          </option>
+
+          @for (supportUser of supportUsers(); track supportUser.id) {
+            <option [ngValue]="supportUser.id">
+              {{ supportUser.username }}
+            </option>
+          }
+        </select>
+
+        <button
+          type="button"
+          (click)="assignSupport(currentTicket.id)"
+          [disabled]="selectedSupportId === null || actionLoading()">
+          Support zuweisen
+        </button>
+      }
+    }
+
+    @if (currentTicket.status === 'IN_PROGRESS') {
+
+      <button
+        type="button"
+        (click)="resolveTicket(currentTicket.id)"
+        [disabled]="actionLoading()">
+        Ticket lösen
+      </button>
+
+      <button
+        type="button"
+        (click)="reopenTicket(currentTicket.id)"
+        [disabled]="actionLoading()">
+        Wieder öffnen
+      </button>
+    }
+
+    @if (currentTicket.status === 'RESOLVED') {
+
+      <button
+        type="button"
+        (click)="closeTicket(currentTicket.id)"
+        [disabled]="actionLoading()">
+        Ticket schließen
+      </button>
+
+      <button
+        type="button"
+        (click)="reopenTicket(currentTicket.id)"
+        [disabled]="actionLoading()">
+        Wieder öffnen
+      </button>
+    }
+  }
 }
 
 <a routerLink="/tickets">

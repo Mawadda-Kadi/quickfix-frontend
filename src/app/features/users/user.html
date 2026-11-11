@@ -1,3 +1,58 @@
 <h1>Benutzerverwaltung</h1>
 
-<p>Nur für Administratoren.</p>
+@if (loading()) {
+
+  <p>Benutzer werden geladen...</p>
+
+} @else if (loadError()) {
+
+  <p>{{ loadError() }}</p>
+
+} @else if (users().length === 0) {
+
+  <p>Keine Benutzer vorhanden.</p>
+
+} @else {
+
+  <table>
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Benutzername</th>
+      <th>E-Mail</th>
+      <th>Rolle</th>
+      <th>Status</th>
+      <th>Aktion</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    @for (user of users(); track user.id) {
+      <tr>
+        <td>{{ user.id }}</td>
+        <td>{{ user.username }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.role | roleLabel }}</td>
+        <td>
+          @if (user.enabled) {
+          Aktiv
+          } @else {
+          Deaktiviert
+          }
+        </td>
+        <td>
+          <button
+            type="button"
+            (click)="toggleUserStatus(user)">
+            @if (user.enabled) {
+            Deaktivieren
+            } @else {
+            Aktivieren
+            }
+          </button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+}
