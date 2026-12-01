@@ -1,0 +1,122 @@
+@if (loading()) {
+  <p>Anhänge werden geladen...</p>
+} @else if (loadError()) {
+  <p>{{ loadError() }}</p>
+} @else {
+
+  @if (attachments().length === 0) {
+    <p>Noch keine Anhänge vorhanden.</p>
+  } @else {
+
+    <ul>
+    @for (attachment of attachments(); track attachment.id; let i = $index) {
+
+      <li>
+
+        <div>
+          @if (previewUrls()[attachment.id]) {
+
+            <img
+              [src]="previewUrls()[attachment.id]"
+              [alt]="attachment.fileName"
+              class="thumbnail"
+              (click)="openViewer(i)"
+            >
+
+          } @else {
+
+            <span>Vorschau wird geladen...</span>
+
+          }
+
+          <button
+            type="button"
+            (click)="openViewer(i)"
+          >
+            {{ attachment.fileName }}
+          </button>
+        </div>
+
+        <div>
+          <p>Hochgeladen von: {{ attachment.uploadedByUsername }}</p>
+
+          <button
+            type="button"
+            (click)="downloadAttachment(attachment)"
+          >
+            Herunterladen
+          </button>
+
+          @if (canDeleteAttachment(attachment)) {
+
+            <button
+              type="button"
+              (click)="removeAttachment(attachment.id)">
+              Entfernen
+            </button>
+
+          }
+        </div>
+
+      </li>
+    }
+    </ul>
+
+    @if (viewerIndex() !== null) {
+
+      <app-lightbox
+        [attachments]="attachments()"
+        [previewUrls]="previewUrls()"
+        [currentIndex]="viewerIndex()!"
+        (close)="closeViewer()"
+      >
+      </app-lightbox>
+
+    }
+  }
+}
+
+@if (canUpload) {
+
+  <hr>
+
+  <h4>Datei hochladen</h4>
+
+  <input
+    type="file"
+    accept="image/jpeg,image/png,image/gif,image/webp"
+    multiple
+    (change)="onFilesSelected($event)"
+  >
+
+  @if (selectedFiles.length > 0) {
+
+  <p>
+    Neue Anhänge – werden beim Speichern hochgeladen:
+  </p>
+
+  <ul>
+
+    @for (
+    file of selectedFiles;
+    track $index;
+    let i = $index
+    ) {
+
+    <li>
+
+      {{ file.name }}
+
+      <button
+        type="button"
+        (click)="removeSelectedFile(i)"
+      >
+        Entfernen
+      </button>
+
+    </li>
+    }
+
+  </ul>
+  }
+}

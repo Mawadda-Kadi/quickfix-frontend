@@ -1,5 +1,183 @@
 <h1>Benutzerverwaltung</h1>
 
+<button
+  type="button"
+  (click)="openCreateUserModal()">
+  Neuen Benutzer erstellen
+</button>
+
+<!-- Create User Modal -->
+@if (showCreateUserModal()) {
+
+  <div class="modal-backdrop">
+
+    <div class="modal">
+
+      <h2>Neuen Benutzer erstellen</h2>
+
+      <form (ngSubmit)="createUser()">
+
+        <div>
+          <label for="newUsername">Benutzername</label>
+          <input
+            id="newUsername"
+            type="text"
+            name="newUsername"
+            [(ngModel)]="newUsername"
+            required
+          >
+        </div>
+
+        <div>
+          <label for="newEmail">E-Mail</label>
+          <input
+            id="newEmail"
+            type="email"
+            name="newEmail"
+            [(ngModel)]="newEmail"
+            required
+          >
+        </div>
+
+        <div>
+          <label for="newPassword">Passwort</label>
+          <input
+            id="newPassword"
+            type="password"
+            name="newPassword"
+            [(ngModel)]="newPassword"
+            required
+          >
+        </div>
+
+        <div>
+          <label for="newRepeatPassword">Passwort wiederholen</label>
+          <input
+            id="newRepeatPassword"
+            type="password"
+            name="newRepeatPassword"
+            [(ngModel)]="newRepeatPassword"
+            required
+          >
+        </div>
+
+        <div>
+          <label for="newRole">Rolle</label>
+          <select
+            id="newRole"
+            name="newRole"
+            [(ngModel)]="newRole"
+          >
+            <option value="USER">Benutzer</option>
+            <option value="SUPPORT">Support</option>
+            <option value="ADMIN">Administrator</option>
+          </select>
+        </div>
+
+        <div>
+          <label>
+            <input
+              type="checkbox"
+              name="newEnabled"
+              [(ngModel)]="newEnabled"
+            >
+            Aktiv
+          </label>
+        </div>
+
+        @if (createError) {
+        <p>{{ createError }}</p>
+        }
+
+        <button
+          type="submit"
+          [disabled]="createLoading()">
+          @if (createLoading()) {
+          Benutzer wird erstellt...
+          } @else {
+          Benutzer erstellen
+          }
+        </button>
+
+        <button
+          type="button"
+          (click)="closeCreateUserModal()"
+          [disabled]="createLoading()">
+          Abbrechen
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+}
+
+<!-- Reset Password Modal -->
+@if (showResetPasswordModal()) {
+
+  <div class="modal-backdrop">
+
+    <div class="modal">
+
+      <h2>Passwort zurücksetzen</h2>
+
+      <form (ngSubmit)="submitPasswordReset()">
+
+        <div>
+          <label for="resetPassword">Neues Passwort</label>
+
+          <input
+            id="resetPassword"
+            type="password"
+            name="resetPassword"
+            [(ngModel)]="resetPassword"
+            required
+          >
+        </div>
+
+        <div>
+          <label for="resetRepeatPassword">
+            Passwort wiederholen
+          </label>
+
+          <input
+            id="resetRepeatPassword"
+            type="password"
+            name="resetRepeatPassword"
+            [(ngModel)]="resetRepeatPassword"
+            required
+          >
+        </div>
+
+        @if (resetPasswordError) {
+        <p>{{ resetPasswordError }}</p>
+        }
+
+        <button
+          type="submit"
+          [disabled]="resetPasswordLoading()">
+          @if (resetPasswordLoading()) {
+          Passwort wird geändert...
+          } @else {
+          Passwort ändern
+          }
+        </button>
+
+        <button
+          type="button"
+          (click)="closeResetPasswordModal()"
+          [disabled]="resetPasswordLoading()">
+          Abbrechen
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+}
+
 @if (loading()) {
 
   <p>Benutzer werden geladen...</p>
@@ -14,6 +192,16 @@
 
 } @else {
 
+  @if (userActionError()) {
+    <p>{{ userActionError() }}</p>
+
+  }
+
+  @if (successMessage()) {
+    <p>{{ successMessage() }}</p>
+  }
+
+  <!-- User List Table -->
   <table>
     <thead>
     <tr>
@@ -32,7 +220,18 @@
         <td>{{ user.id }}</td>
         <td>{{ user.username }}</td>
         <td>{{ user.email }}</td>
-        <td>{{ user.role | roleLabel }}</td>
+        <td>
+          <select
+            [ngModel]="user.role"
+            (ngModelChange)="changeUserRole(user, $event)"
+            name="role-{{ user.id }}"
+            [disabled]="userActionLoading() === user.id || isCurrentUser(user)"
+          >
+            <option value="USER">Benutzer</option>
+            <option value="SUPPORT">Support</option>
+            <option value="ADMIN">Administrator</option>
+          </select>
+        </td>
         <td>
           @if (user.enabled) {
           Aktiv
@@ -43,12 +242,22 @@
         <td>
           <button
             type="button"
-            (click)="toggleUserStatus(user)">
-            @if (user.enabled) {
-            Deaktivieren
+            (click)="toggleUserStatus(user)"
+            [disabled]="userActionLoading() === user.id || isCurrentUser(user)">
+
+            @if (userActionLoading() === user.id) {
+              Wird gespeichert...
+            } @else if (user.enabled) {
+              Deaktivieren
             } @else {
-            Aktivieren
+              Aktivieren
             }
+
+          </button>
+          <button
+            type="button"
+            (click)="openResetPasswordModal(user)">
+            Passwort zurücksetzen
           </button>
         </td>
       </tr>

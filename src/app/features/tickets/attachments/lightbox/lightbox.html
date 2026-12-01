@@ -1,0 +1,44 @@
+<div class="lightbox-backdrop">
+
+  <div class="lightbox-window">
+
+    <button
+      type="button"
+      class="close-button"
+      (click)="requestClose()"
+    >
+      ✕
+    </button>
+
+    <button
+      type="button"
+      class="arrow"
+      (click)="previousImage()"
+    >
+      ←
+    </button>
+
+    <div class="image-container">
+
+      <img
+        [src]="previewUrls[attachments[currentIndex].id]"
+        [alt]="attachments[currentIndex].fileName"
+      >
+
+      <p>
+        {{ attachments[currentIndex].fileName }}
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="arrow"
+      (click)="nextImage()"
+    >
+      →
+    </button>
+
+  </div>
+
+</div>

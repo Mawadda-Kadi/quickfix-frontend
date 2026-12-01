@@ -17,3 +17,16 @@ export interface UpdateUserRequest {
   role: UserRole;
   enabled: boolean;
 }
+
+export interface CreateUserRequest {
+  username: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  enabled: boolean;
+}
+
+export interface ResetPasswordRequest {
+  newPassword: string;
+  repeatPassword: string;
+}

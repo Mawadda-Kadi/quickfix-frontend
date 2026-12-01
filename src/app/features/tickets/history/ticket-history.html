@@ -1,0 +1,37 @@
+<h2>Ticketverlauf</h2>
+
+@if (loading()) {
+
+<p>Ticketverlauf wird geladen...</p>
+
+} @else if (loadError()) {
+
+<p>{{ loadError() }}</p>
+
+} @else if (history().length === 0) {
+
+<p>Noch kein Ticketverlauf vorhanden.</p>
+
+} @else {
+
+@for (entry of history(); track entry.id) {
+
+<div>
+
+  <strong>
+    {{ entry | ticketHistoryText }}
+  </strong>
+
+  <p>
+    {{ entry.changedByUsername }}
+  </p>
+
+  <small>
+    {{ entry.createdAt | date:'dd.MM.yyyy HH:mm' }}
+  </small>
+
+</div>
+
+}
+
+}

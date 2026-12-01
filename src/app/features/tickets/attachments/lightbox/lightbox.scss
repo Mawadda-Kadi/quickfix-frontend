@@ -1,0 +1,58 @@
+.lightbox-backdrop {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  background: rgba(0, 0, 0, 0.65);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 1000;
+}
+
+.lightbox-window {
+  position: relative;
+
+  width: 700px;
+  max-width: 90vw;
+  max-height: 85vh;
+
+  background: white;
+
+  padding: 20px;
+
+  border-radius: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 20px;
+}
+
+.image-container {
+  text-align: center;
+}
+
+.image-container img {
+  max-width: 500px;
+  max-height: 65vh;
+  object-fit: contain;
+}
+
+.close-button {
+  position: absolute;
+
+  top: 10px;
+  right: 10px;
+}
+
+.arrow {
+  font-size: 28px;
+  cursor: pointer;
+}

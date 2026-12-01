@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { UserResponse, UpdateUserRequest } from './user.model';
+import { UserResponse, UpdateUserRequest, CreateUserRequest, ResetPasswordRequest } from './user.model';
 
 
 @Injectable({
@@ -29,5 +29,19 @@ export class UserService {
       `${this.apiUrl}/${id}`,
       request
     );
+  }
+
+  createUser(request: CreateUserRequest): Observable<UserResponse> {
+    return this.http.post<UserResponse>(
+      this.apiUrl,
+      request
+    );
+  }
+
+  resetPassword(userId: number, request: ResetPasswordRequest): Observable<UserResponse> {
+     return this.http.patch<UserResponse>(
+       `${this.apiUrl}/${userId}/reset-password`,
+       request
+     );
   }
 }

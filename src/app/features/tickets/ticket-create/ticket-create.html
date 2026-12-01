@@ -18,16 +18,6 @@
   </div>
 
   <div>
-    <label for="description">Beschreibung</label>
-    <textarea
-      id="description"
-      name="description"
-      [(ngModel)]="description"
-      rows="5"
-    ></textarea>
-  </div>
-
-  <div>
     <label for="category">Kategorie</label>
     <select
       id="category"
@@ -56,7 +46,51 @@
     </select>
   </div>
 
-  <button type="submit">
+  <div>
+    <label for="description">Beschreibung</label>
+    <textarea
+      id="description"
+      name="description"
+      [(ngModel)]="description"
+      rows="5"
+    ></textarea>
+  </div>
+
+  <!-- Anhänge -->
+  <div class="attachments-area">
+
+    <h3>Anhänge / Bilder</h3>
+
+    <input
+      type="file"
+      multiple
+      accept="image/jpeg,image/png,image/gif,image/webp"
+      (change)="onFilesSelected($event)"
+    >
+
+    @if (selectedFiles.length > 0) {
+
+    <p>
+      {{ selectedFiles.length }} Datei(en) ausgewählt
+    </p>
+
+    <ul>
+      @for (file of selectedFiles; track file.name) {
+      <li>
+        {{ file.name }}
+      </li>
+      }
+    </ul>
+
+    }
+
+    @if (attachmentError) {
+    <p>{{ attachmentError }}</p>
+    }
+
+  </div>
+
+  <button type="submit" (click)="createTicket()">
     Ticket erstellen
   </button>
 

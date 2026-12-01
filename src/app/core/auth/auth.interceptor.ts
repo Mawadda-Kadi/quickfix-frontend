@@ -2,6 +2,7 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthService } from './auth.service';
 
+// Fügt automatisch den Header Authorization: Bearer <Token> zu geschützten HTTP-Anfragen hinzu.
 // If a JWT exists, add it to the request before the request goes to Spring Boot.
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
 

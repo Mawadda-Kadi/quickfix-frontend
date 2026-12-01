@@ -1,0 +1,62 @@
+<h2>Kommentare</h2>
+
+@if (loading()) {
+
+<p>Kommentare werden geladen...</p>
+
+} @else if (loadError()) {
+
+<p>{{ loadError() }}</p>
+
+} @else if (comments().length === 0) {
+
+<p>Noch keine Kommentare vorhanden.</p>
+
+} @else {
+
+@for (comment of comments(); track comment.id) {
+
+<div>
+
+  <strong>
+    {{ comment.authorUsername }}
+  </strong>
+
+  <p>
+    {{ comment.text }}
+  </p>
+
+  <small>
+    {{ comment.createdAt | date:'dd.MM.yyyy HH:mm' }}
+  </small>
+
+</div>
+
+}
+
+}
+
+
+@if (!readonly) {
+
+<h3>Kommentar hinzufügen</h3>
+
+<textarea
+  name="newComment"
+  [(ngModel)]="newComment"
+  rows="4"
+  placeholder="Kommentar eingeben..."
+></textarea>
+
+@if (commentError) {
+<p>{{ commentError }}</p>
+}
+
+<button
+  type="button"
+  (click)="createComment()"
+>
+  Kommentar speichern
+</button>
+
+}

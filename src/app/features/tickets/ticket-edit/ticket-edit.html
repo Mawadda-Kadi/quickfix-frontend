@@ -1,0 +1,317 @@
+@if (loading()) {
+
+<p>Ticket wird geladen...</p>
+
+} @else if (loadError()) {
+
+<p>{{ loadError() }}</p>
+
+} @else if (ticket(); as currentTicket) {
+
+<div class="ticket-edit-layout">
+
+  <!-- LEFT SIDE -->
+  <main class="ticket-edit-main">
+
+    <h1>Ticket bearbeiten</h1>
+
+    <section class="ticket-form">
+
+      <div>
+        <strong>Ticket-ID:</strong>
+        #{{ currentTicket.id }}
+      </div>
+
+      <!-- Titel -->
+      <div class="form-field">
+        <label for="editTitle">
+          Titel *
+        </label>
+
+        <input
+          id="editTitle"
+          type="text"
+          name="editTitle"
+          [(ngModel)]="editTitle"
+        >
+      </div>
+
+
+      <!-- Kategorie -->
+      <div class="form-field">
+        <label for="editCategory">
+          Kategorie *
+        </label>
+
+        <select
+          id="editCategory"
+          name="editCategory"
+          [(ngModel)]="editCategory"
+        >
+          <option value="HARDWARE">Hardware</option>
+          <option value="SOFTWARE">Software</option>
+          <option value="NETWORK">Netzwerk</option>
+          <option value="USER_ACCOUNT">Benutzerkonto</option>
+          <option value="OTHER">Sonstiges</option>
+        </select>
+      </div>
+
+      <!-- Beschreibung -->
+      <div>
+        <label for="editDescription">
+          Beschreibung
+        </label>
+
+        <textarea
+          id="editDescription"
+          name="editDescription"
+          [(ngModel)]="editDescription"
+          rows="5"
+        ></textarea>
+      </div>
+
+      <!-- Status -->
+      <div class="form-row">
+        <div class="form-field">
+
+          <label>
+            Status
+          </label>
+
+          <p>
+            {{ editStatus | statusLabel }}
+          </p>
+
+
+          @if (canManageTicket()) {
+
+          @if (editStatus === 'IN_PROGRESS') {
+
+          <button
+            type="button"
+            (click)="resolveTicket()"
+          >
+            Lösen
+          </button>
+
+          <button
+            type="button"
+            (click)="reopenTicket()"
+          >
+            Wieder öffnen
+          </button>
+
+          }
+
+          @if (editStatus === 'RESOLVED') {
+
+          <button
+            type="button"
+            (click)="closeTicket()"
+          >
+            Schließen
+          </button>
+
+          <button
+            type="button"
+            (click)="reopenTicket()"
+          >
+            Wieder öffnen
+          </button>
+
+          }
+
+          }
+
+        </div>
+
+        <!-- Priorität -->
+        <label for="editPriority">
+          Priorität *
+        </label>
+
+        <select
+          id="editPriority"
+          name="editPriority"
+          [(ngModel)]="editPriority"
+        >
+          <option value="LOW">Niedrig</option>
+          <option value="MEDIUM">Mittel</option>
+          <option value="HIGH">Hoch</option>
+          <option value="CRITICAL">Kritisch</option>
+        </select>
+
+
+      </div>
+
+      <!-- Support -->
+      <div class="form-field">
+
+        <label for="supportUser">
+          Zugewiesener Support
+        </label>
+
+        @if (assignedSupportIds.length > 0) {
+
+        <ul>
+
+          @for (
+          supportId of assignedSupportIds;
+          track supportId
+          ) {
+
+          <li>
+
+            {{ getSupportUsername(supportId) }}
+
+            @if (canRemoveSupport(supportId)) {
+            <button
+              type="button"
+              (click)="removeSupport(supportId)"
+            >
+              Entfernen
+            </button>
+            }
+
+          </li>
+          }
+
+        </ul>
+
+        } @else {
+
+        <p>Noch kein Support zugewiesen.</p>
+
+        }
+
+        @if (
+        canManageTicket() &&
+        (
+        editStatus === 'OPEN' ||
+        editStatus === 'IN_PROGRESS'
+        )
+        ) {
+
+        @if (supportUsersLoading()) {
+
+        <p>Support wird geladen...</p>
+
+        } @else {
+
+        <select
+          id="supportUser"
+          [(ngModel)]="selectedSupportId"
+          name="selectedSupportId"
+        >
+
+          <option [ngValue]="null">
+            Support auswählen
+          </option>
+
+          @for (
+          supportUser of supportUsers();
+          track supportUser.id
+          ) {
+
+          <option
+            [ngValue]="supportUser.id"
+            [disabled]="
+              isSupportAlreadyAssigned(supportUser.id)
+            "
+          >
+            {{ supportUser.username }}
+
+            @if (
+            isSupportAlreadyAssigned(supportUser.id)
+            ) {
+            (bereits zugewiesen)
+            }
+          </option>
+
+          }
+
+        </select>
+
+        <button
+          type="button"
+          (click)="assignSupport()"
+          [disabled]="selectedSupportId === null"
+        >
+          Zuweisen
+        </button>
+          }
+        }
+      </div>
+
+      <div class="attachments-area">
+
+        <h3>Anhänge / Bilder</h3>
+
+        <app-attachment
+          [ticketId]="currentTicket.id"
+          [canUpload]="canUploadAttachments()"
+          [readonly]="false"
+          [(selectedFiles)]="newFiles"
+          [(attachmentIdsToDelete)]="attachmentIdsToDelete">
+        </app-attachment>
+
+      </div>
+
+    </section>
+
+
+    <div class="ticket-edit-actions">
+
+      <a
+        [routerLink]="['/tickets', currentTicket.id]"
+      >
+        Abbrechen
+      </a>
+
+      <button
+        type="button"
+        (click)="saveTicket()"
+        [disabled]="updateLoading()"
+      >
+        @if (updateLoading()) {
+        Wird gespeichert...
+        } @else {
+        Ticket aktualisieren
+        }
+      </button>
+
+    </div>
+
+  </main>
+
+
+  <!-- RIGHT SIDE -->
+  <aside class="ticket-edit-sidebar">
+
+    <h2>Ticketverlauf / Kommentare</h2>
+
+    <section>
+      <app-ticket-history
+        [ticketId]="currentTicket.id">
+      </app-ticket-history>
+    </section>
+
+      <!-- Ticket Edit -->
+    <section>
+      <app-comment
+        [ticketId]="currentTicket.id"
+        [readonly]="true">
+      </app-comment>
+
+    </section>
+
+  </aside>
+
+</div>
+
+<br>
+
+<a routerLink="/tickets">
+  Zurück zur Ticketliste
+</a>
+}

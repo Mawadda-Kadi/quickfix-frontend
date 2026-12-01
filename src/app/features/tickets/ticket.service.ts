@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { CreateTicketRequest, TicketResponse } from './ticket.model';
-import { CommentResponse, CreateCommentRequest } from './comment.model';
+import { CreateTicketRequest, TicketResponse, UpdateTicketRequest } from './ticket.model';
 
 @Injectable({
   providedIn: 'root'
@@ -24,31 +23,20 @@ export class TicketService {
   }
 
   createTicket(request: CreateTicketRequest): Observable<TicketResponse> {
-    return this.http.post<TicketResponse>(
-      this.apiUrl,
-      request
-    );
-  }
-
-  getComments(ticketId: number): Observable<CommentResponse[]> {
-    return this.http.get<CommentResponse[]>(
-      `${this.apiUrl}/${ticketId}/comments`
-    );
-  }
-
-  createComment(ticketId: number, request: CreateCommentRequest): Observable<CommentResponse> {
-    return this.http.post<CommentResponse>(
-      `${this.apiUrl}/${ticketId}/comments`,
-      request
-    );
+    return this.http.post<TicketResponse>(this.apiUrl, request);
   }
 
   assignSupport(ticketId: number, assignedSupportId: number): Observable<TicketResponse> {
     return this.http.patch<TicketResponse>(
-      `${this.apiUrl}/${ticketId}/resolve`, null,
-      {
-        params: { assignedSupportId }
-      }
+      `${this.apiUrl}/${ticketId}/assign`, null,
+      {params: { assignedSupportId }}
+    );
+  }
+
+  removeSupport(ticketId: number, supportUserId: number): Observable<TicketResponse> {
+    return this.http.patch<TicketResponse>(
+        `${this.apiUrl}/${ticketId}/remove-support`, null,
+        {params: {supportUserId}}
     );
   }
 
@@ -68,5 +56,24 @@ export class TicketService {
     return this.http.patch<TicketResponse>(
       `${this.apiUrl}/${ticketId}/close`, null
     );
+  }
+
+  updateTicket(
+    ticketId: number, request: UpdateTicketRequest, files: File[]): Observable<TicketResponse> {
+
+    const formData = new FormData();
+
+      formData.append('ticket', new Blob(
+          [JSON.stringify(request)],
+          { type: 'application/json' })
+      );
+
+      for (const file of files) {
+        formData.append('files', file);
+      }
+
+      return this.http.put<TicketResponse>(
+        `${this.apiUrl}/${ticketId}`, formData
+      );
   }
 }

@@ -6,6 +6,7 @@ import { UserComponent } from './features/users/user';
 import { TicketListComponent } from './features/tickets/ticket-list/ticket-list';
 import { TicketDetailComponent } from './features/tickets/ticket-detail/ticket-detail';
 import { TicketCreateComponent } from './features/tickets/ticket-create/ticket-create';
+import { TicketEditComponent } from './features/tickets/ticket-edit/ticket-edit';
 import { authGuard } from './core/auth/auth.guard';
 import { roleGuard } from './core/auth/role.guard';
 
@@ -28,6 +29,11 @@ export const routes: Routes = [
   {
     path: 'tickets/new',
     component: TicketCreateComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'tickets/:id/edit',
+    component: TicketEditComponent,
     canActivate: [authGuard]
   },
   {

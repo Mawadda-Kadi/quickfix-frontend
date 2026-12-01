@@ -31,6 +31,16 @@ export class AuthService {
     return localStorage.getItem('token');
   }
 
+  saveUserId(userId: number): void {
+    localStorage.setItem('userId', userId.toString());
+  }
+
+  getUserId(): number | null {
+    const userId = localStorage.getItem('userId');
+
+    return userId ? Number(userId) : null;
+  }
+
   saveRole(role: string): void {
     localStorage.setItem('role', role);
   }
@@ -42,6 +52,7 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('role');
+    localStorage.removeItem('userId');
   }
 
   isTokenExpired(): boolean {

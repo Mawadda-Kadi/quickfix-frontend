@@ -24,13 +24,9 @@ export interface TicketResponse {
   category: Category;
   priority: Priority;
   status: TicketStatus;
-
   creatorId: number;
   creatorUsername: string;
-
-  assignedSupportId: number | null;
-  assignedSupportUsername: string | null;
-
+  assignedSupports: AssignedSupportResponse[];
   createdAt: string;
   updatedAt: string;
 }
@@ -40,4 +36,19 @@ export interface CreateTicketRequest {
   description: string;
   category: Category;
   priority: Priority;
+}
+
+export interface AssignedSupportResponse {
+  id : number;
+  username: string;
+}
+
+export interface UpdateTicketRequest {
+  title: string;
+  description: string;
+  category: Category;
+  priority: Priority;
+  status: TicketStatus;
+  assignedSupportIds: number[];
+  attachmentIdsToDelete: number[];
 }

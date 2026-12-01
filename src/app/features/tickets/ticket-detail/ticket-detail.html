@@ -1,6 +1,6 @@
 @if (loading()) {
 
-  <p>Ticket wird geladen...</p>
+<p>Ticket wird geladen...</p>
 
 } @else if (loadError()) {
 
@@ -8,181 +8,107 @@
 
 } @else if (ticket(); as currentTicket) {
 
-  <h1>{{ currentTicket.title }}</h1>
-
-  <p>
-    <strong>ID:</strong>
-    {{ currentTicket.id }}
-  </p>
-
-  <p>
-    <strong>Beschreibung:</strong>
-    {{ currentTicket.description }}
-  </p>
-
-  <p>
-    <strong>Kategorie:</strong>
-    {{ currentTicket.category | categoryLabel }}
-  </p>
-
-  <p>
-    <strong>Priorität:</strong>
-    {{ currentTicket.priority | priorityLabel }}
-  </p>
-
-  <p>
-    <strong>Status:</strong>
-    {{ currentTicket.status | statusLabel }}
-  </p>
-
-  <p>
-    <strong>Erstellt von:</strong>
-    {{ currentTicket.creatorUsername }}
-  </p>
-
-  <p>
-    <strong>Zugewiesen an:</strong>
-    {{ currentTicket.assignedSupportUsername ?? 'Noch nicht zugewiesen' }}
-  </p>
-
-  <p>
-    <strong>Erstellt am:</strong>
-    {{ currentTicket.createdAt | date:'dd.MM.yyyy HH:mm' }}
-  </p>
+<h1>{{ currentTicket.title }}</h1>
 
 
-  <h2>Kommentare</h2>
+<!-- Ticket Informationen -->
 
-  @if (comments().length === 0) {
+<p>
+  <strong>Ticket-ID:</strong>
+  #{{ currentTicket.id }}
+</p>
 
-  <p>Noch keine Kommentare vorhanden.</p>
+<a
+  [routerLink]="['/tickets', currentTicket.id, 'edit']"
+>
+  Ticket bearbeiten
+</a>
 
-  } @else {
+<p>
+  <strong>Beschreibung:</strong>
+  {{ currentTicket.description }}
+</p>
 
-    @for (comment of comments(); track comment.id) {
+<p>
+  <strong>Kategorie:</strong>
+  {{ currentTicket.category | categoryLabel }}
+</p>
 
-      <div>
-        <strong>{{ comment.authorUsername }}</strong>
+<p>
+  <strong>Priorität:</strong>
+  {{ currentTicket.priority | priorityLabel }}
+</p>
 
-        <p>{{ comment.text }}</p>
+<p>
+  <strong>Status:</strong>
+  {{ currentTicket.status | statusLabel }}
+</p>
 
-        <small>
-          {{ comment.createdAt | date:'dd.MM.yyyy HH:mm' }}
-        </small>
-      </div>
+<p>
+  <strong>Erstellt von:</strong>
+  {{ currentTicket.creatorUsername }}
+</p>
 
-    }
-  }
-  <h3>Kommentar hinzufügen</h3>
+<p>
+  <strong>Erstellt am:</strong>
+  {{ currentTicket.createdAt | date:'dd.MM.yyyy HH:mm' }}
+</p>
 
-  <textarea
-    name="newComment"
-    [(ngModel)]="newComment"
-    rows="4"
-    placeholder="Kommentar eingeben..."
-  ></textarea>
 
-  @if (commentError) {
-    <p>{{ commentError }}</p>
+<!-- Zugewiesene Support-Mitarbeiter -->
+
+<h3>Zugewiesener Support</h3>
+
+@if (currentTicket.assignedSupports.length === 0) {
+
+<p>Noch kein Support zugewiesen.</p>
+
+} @else {
+
+<ul>
+
+  @for (
+  support of currentTicket.assignedSupports;
+  track support.id
+  ) {
+
+  <li>
+    {{ support.username }}
+  </li>
+
   }
 
-  <button
-    type="button"
-    (click)="createComment(currentTicket.id)">
-    Kommentar speichern
-  </button>
+</ul>
 
-  @if (actionError) {
-    <p>{{ actionError }}</p>
-  }
-
-  @if (actionLoading()) {
-    <p>Aktion wird ausgeführt...</p>
-  }
-
-  @if (canManageTicket()) {
-
-    <h2>Ticket-Aktionen</h2>
-
-    @if (currentTicket.status === 'OPEN') {
-
-      <h3>Support zuweisen</h3>
-
-      @if (supportUsersLoading()) {
-        <p>Support-Benutzer werden geladen...</p>
-      }
-
-      @if (supportUsersError()) {
-        <p>{{ supportUsersError() }}</p>
-      }
-
-      @if (!supportUsersLoading() && !supportUsersError()) {
-
-        <label for="supportUser">
-          Support-Mitarbeiter
-        </label>
-
-        <select
-          id="supportUser"
-          [(ngModel)]="selectedSupportId"
-          name="selectedSupportId"
-        >
-          <option [ngValue]="null">
-            Support auswählen
-          </option>
-
-          @for (supportUser of supportUsers(); track supportUser.id) {
-            <option [ngValue]="supportUser.id">
-              {{ supportUser.username }}
-            </option>
-          }
-        </select>
-
-        <button
-          type="button"
-          (click)="assignSupport(currentTicket.id)"
-          [disabled]="selectedSupportId === null || actionLoading()">
-          Support zuweisen
-        </button>
-      }
-    }
-
-    @if (currentTicket.status === 'IN_PROGRESS') {
-
-      <button
-        type="button"
-        (click)="resolveTicket(currentTicket.id)"
-        [disabled]="actionLoading()">
-        Ticket lösen
-      </button>
-
-      <button
-        type="button"
-        (click)="reopenTicket(currentTicket.id)"
-        [disabled]="actionLoading()">
-        Wieder öffnen
-      </button>
-    }
-
-    @if (currentTicket.status === 'RESOLVED') {
-
-      <button
-        type="button"
-        (click)="closeTicket(currentTicket.id)"
-        [disabled]="actionLoading()">
-        Ticket schließen
-      </button>
-
-      <button
-        type="button"
-        (click)="reopenTicket(currentTicket.id)"
-        [disabled]="actionLoading()">
-        Wieder öffnen
-      </button>
-    }
-  }
 }
+
+
+<!-- Anhänge -->
+
+<app-attachment
+  [ticketId]="currentTicket.id">
+</app-attachment>
+
+
+<!-- Kommentare & Ticketverlauf -->
+
+<app-ticket-history
+  [ticketId]="currentTicket.id">
+</app-ticket-history>
+
+<h2>Kommentare</h2>
+
+<app-comment
+  [ticketId]="currentTicket.id"
+  [readonly]="false">
+</app-comment>
+
+
+
+<br>
 
 <a routerLink="/tickets">
   Zurück zur Ticketliste
 </a>
+
+}
