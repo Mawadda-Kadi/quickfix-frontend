@@ -1,0 +1,423 @@
+@use '../../../../styles/variables' as vars;
+
+
+/* =========================
+   PAGE
+   ========================= */
+
+.ticket-edit-page {
+  width: 100%;
+  max-width: vars.$content-max-width;
+  margin: 0 auto;
+}
+
+.ticket-edit-page h1 {
+  margin-top: 0;
+  margin-bottom: vars.$spacing-lg;
+
+  font-size: vars.$font-size-xl;
+  font-weight: 600;
+}
+
+
+/* =========================
+   MAIN LAYOUT
+   ========================= */
+
+.ticket-edit-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 2fr)
+    minmax(18rem, 1fr);
+
+  gap: vars.$spacing-lg;
+
+  align-items: start;
+}
+
+
+/* =========================
+   LEFT SIDE
+   ========================= */
+
+.ticket-edit-main {
+  min-width: 0;
+}
+
+.ticket-card {
+  border-radius: vars.$radius-lg;
+}
+
+.ticket-card mat-card-content {
+  display: flex;
+  flex-direction: column;
+
+  gap: vars.$spacing-md;
+
+  padding: vars.$spacing-lg;
+}
+
+
+/* =========================
+   TICKET ID
+   ========================= */
+
+.ticket-id {
+  margin-bottom: vars.$spacing-sm;
+
+  color:
+    var(--mat-sys-on-surface-variant);
+
+  font-size: vars.$font-size-sm;
+}
+
+
+/* =========================
+   FORM ROW
+   ========================= */
+
+.form-row {
+  display: flex;
+  align-items: flex-start;
+
+  gap: vars.$spacing-md;
+
+  width: 100%;
+}
+
+
+/* =========================
+   TITLE / CATEGORY
+   ========================= */
+
+.title-field {
+  flex: 2;
+}
+
+.category-field {
+  flex: 1;
+}
+
+
+/* =========================
+   PRIORITY / STATUS
+   ========================= */
+
+.priority-field,
+.status-field {
+  flex: 1;
+  min-width: 0;
+}
+
+
+/* =========================
+   STATUS ACTIONS
+   ========================= */
+
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: vars.$spacing-sm;
+
+  margin-top: calc(vars.$spacing-sm * -1);
+}
+
+
+/* =========================
+   SUPPORT ASSIGNMENT
+   ========================= */
+
+/* Title + assigned support users */
+
+.support-heading-row {
+  display: flex;
+  align-items: center;
+
+  gap: vars.$spacing-md;
+  padding-bottom: vars.$spacing-md;
+
+  min-width: 0;
+}
+
+.support-heading-row h3 {
+  flex-shrink: 0;
+
+  margin: 0;
+
+  font-size: vars.$font-size-md;
+  font-weight: 600;
+}
+
+
+/* Assigned support names */
+
+.support-chips {
+  display: flex;
+  align-items: center;
+
+  gap: vars.$spacing-xs;
+
+  flex-wrap: nowrap;
+
+  overflow-x: auto;
+}
+
+
+/* One support */
+
+.support-chip {
+  display: inline-flex;
+  align-items: center;
+
+  gap: vars.$spacing-xs;
+
+  flex-shrink: 0;
+
+  padding:
+    vars.$spacing-xs
+    vars.$spacing-sm;
+
+  border-radius: 999rem;
+
+  background-color:
+    var(--mat-sys-secondary-container);
+
+  color:
+    var(--mat-sys-on-secondary-container);
+
+  font-size: vars.$font-size-sm;
+}
+
+
+/* Small X */
+
+.support-remove-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 1.25rem;
+  height: 1.25rem;
+
+  padding: 0;
+
+  border: 0;
+  border-radius: 50%;
+
+  background: transparent;
+
+  color: inherit;
+
+  font-size: 1.1rem;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.support-remove-button:hover:not(:disabled) {
+  background-color:
+    var(--mat-sys-surface-container-high);
+}
+
+.support-remove-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+
+/* No assigned support */
+
+.empty-message {
+  margin: 0;
+
+  color:
+    var(--mat-sys-on-surface-variant);
+
+  font-size: vars.$font-size-sm;
+}
+
+
+/* Support select */
+
+.support-select-row {
+  display: flex;
+  align-items: flex-start;
+
+  gap: vars.$spacing-sm;
+}
+
+.support-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.compact-field {
+  --mat-form-field-container-height: 2.5rem;
+  --mat-form-field-container-vertical-padding: 0.5rem;
+}
+
+/* Assign Button */
+
+.assign-button {
+  border-radius: vars.$radius-sm;
+}
+
+/* =========================
+   DESCRIPTION
+   ========================= */
+
+.description-field {
+  width: 100%;
+}
+
+
+/* =========================
+   MATERIAL FORM FIELDS
+   ========================= */
+
+mat-form-field {
+  width: 100%;
+}
+
+
+/* =========================
+   ATTACHMENTS
+   ========================= */
+
+.attachments-area {
+  padding-top: vars.$spacing-md;
+}
+
+.attachments-area h2 {
+  margin:
+    0
+    0
+    vars.$spacing-md;
+
+  font-size: vars.$font-size-lg;
+  font-weight: 600;
+}
+
+
+/* =========================
+   SAVE ERROR
+   ========================= */
+
+.update-error {
+  margin:
+    vars.$spacing-sm
+    0;
+
+  padding: vars.$spacing-sm vars.$spacing-md;
+
+  border-radius: vars.$radius-md;
+
+  background-color:
+    var(--mat-sys-error-container);
+
+  color:
+    var(--mat-sys-on-error-container);
+}
+
+
+/* =========================
+   SAVE ACTIONS
+   ========================= */
+
+.ticket-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+
+  gap: vars.$spacing-sm;
+
+  margin-top: vars.$spacing-md;
+}
+
+
+/* =========================
+   RIGHT SIDE
+   ========================= */
+
+.ticket-edit-sidebar {
+  display: flex;
+  flex-direction: column;
+
+  gap: vars.$spacing-md;
+
+  min-width: 0;
+}
+
+.sidebar-card {
+  border-radius: vars.$radius-lg;
+}
+
+.sidebar-card mat-card-header {
+  padding:
+    vars.$spacing-md
+    vars.$spacing-md
+    0;
+}
+
+.sidebar-card mat-card-content {
+  padding: vars.$spacing-md;
+}
+
+.sidebar-card mat-card-title {
+  font-size: vars.$font-size-lg;
+  font-weight: 600;
+}
+
+
+/* =========================
+   RESPONSIVE
+   ========================= */
+
+@media (max-width: 70rem) {
+
+  .ticket-edit-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-edit-sidebar {
+    display: grid;
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+@media (max-width: 50rem) {
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .title-field,
+  .category-field,
+  .support-column,
+  .status-column,
+  .priority-field {
+    width: 100%;
+  }
+
+  .support-select-row {
+    flex-direction: column;
+  }
+
+  .ticket-edit-sidebar {
+    display: flex;
+  }
+
+  .ticket-edit-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .ticket-edit-actions button {
+    width: 100%;
+  }
+}

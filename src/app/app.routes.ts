@@ -9,6 +9,7 @@ import { TicketCreateComponent } from './features/tickets/ticket-create/ticket-c
 import { TicketEditComponent } from './features/tickets/ticket-edit/ticket-edit';
 import { authGuard } from './core/auth/auth.guard';
 import { roleGuard } from './core/auth/role.guard';
+import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
 
 
 export const routes: Routes = [
@@ -34,7 +35,8 @@ export const routes: Routes = [
   {
     path: 'tickets/:id/edit',
     component: TicketEditComponent,
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard]
   },
   {
     path: 'tickets/:id',

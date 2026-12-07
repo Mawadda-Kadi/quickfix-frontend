@@ -8,310 +8,470 @@
 
 } @else if (ticket(); as currentTicket) {
 
-<div class="ticket-edit-layout">
+<div class="ticket-edit-page">
 
-  <!-- LEFT SIDE -->
-  <main class="ticket-edit-main">
+  <h1>Ticket bearbeiten</h1>
 
-    <h1>Ticket bearbeiten</h1>
+  <div class="ticket-edit-layout">
 
-    <section class="ticket-form">
+    <!-- ========================= -->
+    <!-- LEFT SIDE -->
+    <!-- ========================= -->
 
-      <div>
-        <strong>Ticket-ID:</strong>
-        #{{ currentTicket.id }}
-      </div>
+    <main class="ticket-edit-main">
 
-      <!-- Titel -->
-      <div class="form-field">
-        <label for="editTitle">
-          Titel *
-        </label>
+      <mat-card class="ticket-card">
 
-        <input
-          id="editTitle"
-          type="text"
-          name="editTitle"
-          [(ngModel)]="editTitle"
-        >
-      </div>
+        <mat-card-content>
+
+          <!-- Ticket ID -->
+
+          <div class="ticket-id">
+            <strong>Ticket-ID:</strong>
+            #{{ currentTicket.id }}
+          </div>
 
 
-      <!-- Kategorie -->
-      <div class="form-field">
-        <label for="editCategory">
-          Kategorie *
-        </label>
+          <!-- ========================= -->
+          <!-- TITLE + CATEGORY -->
+          <!-- ========================= -->
 
-        <select
-          id="editCategory"
-          name="editCategory"
-          [(ngModel)]="editCategory"
-        >
-          <option value="HARDWARE">Hardware</option>
-          <option value="SOFTWARE">Software</option>
-          <option value="NETWORK">Netzwerk</option>
-          <option value="USER_ACCOUNT">Benutzerkonto</option>
-          <option value="OTHER">Sonstiges</option>
-        </select>
-      </div>
+          <div class="form-row">
 
-      <!-- Beschreibung -->
-      <div>
-        <label for="editDescription">
-          Beschreibung
-        </label>
-
-        <textarea
-          id="editDescription"
-          name="editDescription"
-          [(ngModel)]="editDescription"
-          rows="5"
-        ></textarea>
-      </div>
-
-      <!-- Status -->
-      <div class="form-row">
-        <div class="form-field">
-
-          <label>
-            Status
-          </label>
-
-          <p>
-            {{ editStatus | statusLabel }}
-          </p>
-
-
-          @if (canManageTicket()) {
-
-          @if (editStatus === 'IN_PROGRESS') {
-
-          <button
-            type="button"
-            (click)="resolveTicket()"
-          >
-            Lösen
-          </button>
-
-          <button
-            type="button"
-            (click)="reopenTicket()"
-          >
-            Wieder öffnen
-          </button>
-
-          }
-
-          @if (editStatus === 'RESOLVED') {
-
-          <button
-            type="button"
-            (click)="closeTicket()"
-          >
-            Schließen
-          </button>
-
-          <button
-            type="button"
-            (click)="reopenTicket()"
-          >
-            Wieder öffnen
-          </button>
-
-          }
-
-          }
-
-        </div>
-
-        <!-- Priorität -->
-        <label for="editPriority">
-          Priorität *
-        </label>
-
-        <select
-          id="editPriority"
-          name="editPriority"
-          [(ngModel)]="editPriority"
-        >
-          <option value="LOW">Niedrig</option>
-          <option value="MEDIUM">Mittel</option>
-          <option value="HIGH">Hoch</option>
-          <option value="CRITICAL">Kritisch</option>
-        </select>
-
-
-      </div>
-
-      <!-- Support -->
-      <div class="form-field">
-
-        <label for="supportUser">
-          Zugewiesener Support
-        </label>
-
-        @if (assignedSupportIds.length > 0) {
-
-        <ul>
-
-          @for (
-          supportId of assignedSupportIds;
-          track supportId
-          ) {
-
-          <li>
-
-            {{ getSupportUsername(supportId) }}
-
-            @if (canRemoveSupport(supportId)) {
-            <button
-              type="button"
-              (click)="removeSupport(supportId)"
+            <mat-form-field
+              appearance="outline"
+              class="title-field"
             >
-              Entfernen
-            </button>
-            }
+              <mat-label>Titel</mat-label>
 
-          </li>
-          }
+              <input
+                matInput
+                name="editTitle"
+                [(ngModel)]="editTitle"
+                [disabled]="isClosed()"
+                required
+              >
 
-        </ul>
+            </mat-form-field>
 
-        } @else {
 
-        <p>Noch kein Support zugewiesen.</p>
+            <mat-form-field
+              appearance="outline"
+              class="category-field"
+            >
+              <mat-label>Kategorie</mat-label>
 
-        }
+              <mat-select
+                name="editCategory"
+                [(ngModel)]="editCategory"
+                [disabled]="isClosed()"
+              >
 
-        @if (
-        canManageTicket() &&
-        (
-        editStatus === 'OPEN' ||
-        editStatus === 'IN_PROGRESS'
-        )
-        ) {
+                <mat-option value="HARDWARE">
+                  Hardware
+                </mat-option>
 
-        @if (supportUsersLoading()) {
+                <mat-option value="SOFTWARE">
+                  Software
+                </mat-option>
 
-        <p>Support wird geladen...</p>
+                <mat-option value="NETWORK">
+                  Netzwerk
+                </mat-option>
 
-        } @else {
+                <mat-option value="USER_ACCOUNT">
+                  Benutzerkonto
+                </mat-option>
 
-        <select
-          id="supportUser"
-          [(ngModel)]="selectedSupportId"
-          name="selectedSupportId"
-        >
+                <mat-option value="OTHER">
+                  Sonstiges
+                </mat-option>
 
-          <option [ngValue]="null">
-            Support auswählen
-          </option>
+              </mat-select>
 
-          @for (
-          supportUser of supportUsers();
-          track supportUser.id
-          ) {
+            </mat-form-field>
 
-          <option
-            [ngValue]="supportUser.id"
-            [disabled]="
-              isSupportAlreadyAssigned(supportUser.id)
-            "
-          >
-            {{ supportUser.username }}
+          </div>
+
+
+          <!-- ========================= -->
+          <!-- PRIORITY + STATUS -->
+          <!-- ========================= -->
+
+          <div class="form-row">
+
+            <mat-form-field
+              appearance="outline"
+              class="priority-field"
+            >
+              <mat-label>Priorität</mat-label>
+
+              <mat-select
+                name="editPriority"
+                [(ngModel)]="editPriority"
+                [disabled]="isClosed()"
+              >
+                <mat-option value="LOW">
+                  Niedrig
+                </mat-option>
+
+                <mat-option value="MEDIUM">
+                  Mittel
+                </mat-option>
+
+                <mat-option value="HIGH">
+                  Hoch
+                </mat-option>
+
+                <mat-option value="CRITICAL">
+                  Kritisch
+                </mat-option>
+
+              </mat-select>
+
+            </mat-form-field>
+
+
+            <mat-form-field
+              appearance="outline"
+              class="status-field"
+            >
+              <mat-label>Status</mat-label>
+
+              <mat-select
+                name="editStatus"
+                [ngModel]="editStatus"
+                (ngModelChange)="changeStatus($event)"
+                [disabled]="isClosed()"
+              >
+
+                <mat-option
+                  value="OPEN"
+                  [disabled]="!canSelectStatus('OPEN')"
+                >
+                  Offen
+                </mat-option>
+
+                <mat-option
+                  value="IN_PROGRESS"
+                  [disabled]="!canSelectStatus('IN_PROGRESS')"
+                >
+                  In Bearbeitung
+                </mat-option>
+
+                <mat-option
+                  value="RESOLVED"
+                  [disabled]="!canSelectStatus('RESOLVED')"
+                >
+                  Gelöst
+                </mat-option>
+
+                <mat-option
+                  value="CLOSED"
+                  [disabled]="!canSelectStatus('CLOSED')"
+                >
+                  Geschlossen
+                </mat-option>
+
+              </mat-select>
+            </mat-form-field>
+
+          </div>
+
+
+          <!-- ========================= -->
+          <!-- SUPPORT -->
+          <!-- ========================= -->
+
+          <section class="support-section">
+
+            <div class="support-heading-row">
+
+              <h3>
+                Support-Zuweisung
+              </h3>
+
+              @if (assignedSupportIds.length > 0) {
+
+              <div class="support-chips">
+
+                @for (
+                supportId of assignedSupportIds;
+                track supportId
+                ) {
+
+                <div class="support-chip">
+
+            <span>
+              {{ getSupportUsername(supportId) }}
+            </span>
+
+                  @if (canRemoveSupport(supportId)) {
+
+                  <button
+                    type="button"
+                    class="support-remove-button"
+                    (click)="removeSupport(supportId)"
+                    [disabled]="isClosed()"
+                    [attr.aria-label]="getSupportUsername(supportId) + ' entfernen'"
+                  >
+                    ×
+                  </button>
+
+                  }
+
+                </div>
+
+                }
+
+              </div>
+
+              } @else {
+
+              <span class="empty-message">
+                Noch kein Support zugewiesen.
+              </span>
+
+              }
+
+            </div>
+
+
+            <!-- SUPPORT AUSWÄHLEN -->
 
             @if (
-            isSupportAlreadyAssigned(supportUser.id)
+            canManageTicket() &&
+            (
+            editStatus === 'OPEN' ||
+            editStatus === 'IN_PROGRESS'
+            )
             ) {
-            (bereits zugewiesen)
+
+            <div class="support-select-row">
+
+              <mat-form-field
+                appearance="outline"
+                class="support-field compact-field"
+              >
+                <mat-label>
+                  Support auswählen
+                </mat-label>
+
+                <mat-select
+                  [(ngModel)]="selectedSupportId"
+                  name="selectedSupportId"
+                  [disabled]="isClosed()"
+                >
+
+                  <mat-option [value]="null">
+                    Support auswählen
+                  </mat-option>
+
+                  @for (
+                  supportUser of supportUsers();
+                  track supportUser.id
+                  ) {
+
+                  <mat-option
+                    [value]="supportUser.id"
+                    [disabled]="isSupportAlreadyAssigned(supportUser.id)"
+                  >
+                    {{ supportUser.username }}
+                  </mat-option>
+
+                  }
+
+                </mat-select>
+
+              </mat-form-field>
+
+
+              <button
+                mat-flat-button
+                type="button"
+                class="assign-button"
+                (click)="assignSupport()"
+                [disabled]="selectedSupportId === null || isClosed()"
+              >
+                Zuweisen
+              </button>
+
+            </div>
+
             }
-          </option>
 
-          }
+          </section>
 
-        </select>
+
+          <!-- ========================= -->
+          <!-- DESCRIPTION -->
+          <!-- ========================= -->
+
+          <mat-form-field
+            appearance="outline"
+            class="description-field"
+          >
+
+            <mat-label>Beschreibung</mat-label>
+
+            <textarea
+              matInput
+              name="editDescription"
+              [(ngModel)]="editDescription"
+              [disabled]="isClosed()"
+              rows="7"
+            ></textarea>
+
+          </mat-form-field>
+
+
+          <mat-divider></mat-divider>
+
+
+          <!-- ========================= -->
+          <!-- ATTACHMENTS -->
+          <!-- ========================= -->
+
+          <section class="attachments-area">
+
+            <h3>Anhänge / Bilder</h3>
+
+            <app-attachment
+              [ticketId]="currentTicket.id"
+              [canUpload]="
+                  canUploadAttachments() &&
+                  !isClosed()
+                "
+              [readonly]="isClosed()"
+              [(selectedFiles)]="newFiles"
+              [(attachmentIdsToDelete)]="
+                  attachmentIdsToDelete
+                "
+            >
+            </app-attachment>
+
+          </section>
+
+        </mat-card-content>
+
+      </mat-card>
+
+
+      <!-- ========================= -->
+      <!-- ERROR -->
+      <!-- ========================= -->
+
+      @if (updateError) {
+
+      <p class="update-error">
+        {{ updateError }}
+      </p>
+
+      }
+
+
+      <!-- ========================= -->
+      <!-- SAVE ACTIONS -->
+      <!-- ========================= -->
+
+      <div class="ticket-edit-actions">
 
         <button
+          mat-stroked-button
           type="button"
-          (click)="assignSupport()"
-          [disabled]="selectedSupportId === null"
+          [routerLink]="[
+              '/tickets',
+              currentTicket.id
+            ]"
         >
-          Zuweisen
+          Abbrechen
         </button>
+
+
+        <button
+          mat-flat-button
+          type="button"
+          (click)="saveTicket()"
+          [disabled]="
+              updateLoading() ||
+              !hasChanges() ||
+              isClosed()
+            "
+        >
+
+          @if (updateLoading()) {
+          Wird gespeichert...
+          } @else {
+          Ticket aktualisieren
           }
-        }
-      </div>
 
-      <div class="attachments-area">
-
-        <h3>Anhänge / Bilder</h3>
-
-        <app-attachment
-          [ticketId]="currentTicket.id"
-          [canUpload]="canUploadAttachments()"
-          [readonly]="false"
-          [(selectedFiles)]="newFiles"
-          [(attachmentIdsToDelete)]="attachmentIdsToDelete">
-        </app-attachment>
+        </button>
 
       </div>
 
-    </section>
+    </main>
 
 
-    <div class="ticket-edit-actions">
+    <!-- ========================= -->
+    <!-- RIGHT SIDE -->
+    <!-- ========================= -->
 
-      <a
-        [routerLink]="['/tickets', currentTicket.id]"
-      >
-        Abbrechen
-      </a>
+    <aside class="ticket-edit-sidebar">
 
-      <button
-        type="button"
-        (click)="saveTicket()"
-        [disabled]="updateLoading()"
-      >
-        @if (updateLoading()) {
-        Wird gespeichert...
-        } @else {
-        Ticket aktualisieren
-        }
-      </button>
+      <!-- HISTORY -->
 
-    </div>
+      <mat-card class="sidebar-card">
 
-  </main>
+        <mat-card-header>
+
+          <mat-card-title>
+            Ticketverlauf
+          </mat-card-title>
+
+        </mat-card-header>
 
 
-  <!-- RIGHT SIDE -->
-  <aside class="ticket-edit-sidebar">
+        <mat-card-content>
 
-    <h2>Ticketverlauf / Kommentare</h2>
+          <app-ticket-history
+            [ticketId]="currentTicket.id"
+          >
+          </app-ticket-history>
 
-    <section>
-      <app-ticket-history
-        [ticketId]="currentTicket.id">
-      </app-ticket-history>
-    </section>
+        </mat-card-content>
 
-      <!-- Ticket Edit -->
-    <section>
-      <app-comment
-        [ticketId]="currentTicket.id"
-        [readonly]="true">
-      </app-comment>
+      </mat-card>
 
-    </section>
 
-  </aside>
+      <!-- COMMENTS -->
+
+      <mat-card class="sidebar-card">
+
+        <mat-card-header>
+
+          <mat-card-title>
+            Kommentare
+          </mat-card-title>
+
+        </mat-card-header>
+
+
+        <mat-card-content>
+
+          <app-comment
+            [ticketId]="currentTicket.id"
+            [readonly]="true"
+          >
+          </app-comment>
+
+        </mat-card-content>
+
+      </mat-card>
+
+    </aside>
+
+  </div>
 
 </div>
 
-<br>
-
-<a routerLink="/tickets">
-  Zurück zur Ticketliste
-</a>
 }

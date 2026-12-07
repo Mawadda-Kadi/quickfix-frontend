@@ -18,11 +18,19 @@
   #{{ currentTicket.id }}
 </p>
 
-<a
+<button
+  type="button"
   [routerLink]="['/tickets', currentTicket.id, 'edit']"
+  [disabled]="currentTicket.status === 'CLOSED'"
 >
   Ticket bearbeiten
-</a>
+</button>
+
+@if (currentTicket.status === 'CLOSED') {
+<p>
+  Dieses Ticket ist geschlossen und kann nicht mehr bearbeitet werden.
+</p>
+}
 
 <p>
   <strong>Beschreibung:</strong>

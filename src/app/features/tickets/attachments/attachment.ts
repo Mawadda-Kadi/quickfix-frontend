@@ -27,6 +27,7 @@ export class AttachmentComponent implements OnInit {
   previewUrls = signal<Record<number, string>>({});
   viewerIndex = signal<number | null>(null);
 
+  uploadError = '';
   loadError = signal('');
   loading = signal(false);
 
@@ -71,7 +72,27 @@ export class AttachmentComponent implements OnInit {
       return;
     }
 
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    const maxFileSize = 5 * 1024 * 1024;
+
     const files = Array.from(input.files);
+
+    for (const file of files) {
+
+      if (!allowedTypes.includes(file.type)) {
+        this.uploadError = 'Nur JPG-, PNG-, GIF- und WEBP-Dateien sind erlaubt.';
+        input.value = '';
+        return;
+      }
+
+      if (file.size > maxFileSize) {
+        this.uploadError = 'Die Datei darf maximal 5 MB groß sein.';
+        input.value = '';
+        return;
+      }
+    }
+
+    this.uploadError = '';
     this.selectedFiles = [...this.selectedFiles, ...files];
     this.selectedFilesChange.emit(this.selectedFiles);
     input.value = '';
@@ -89,9 +110,7 @@ export class AttachmentComponent implements OnInit {
 
   loadPreview(attachmentId: number): void {
 
-    this.attachmentService
-      .getAttachmentFile(this.ticketId, attachmentId)
-      .subscribe({
+    this.attachmentService.getAttachmentFile(this.ticketId, attachmentId).subscribe({
         next: blob => {
 
           const imageUrl = URL.createObjectURL(blob);

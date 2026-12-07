@@ -1,0 +1,27 @@
+@use '../../../../styles/variables' as vars;
+
+.sidebar {
+  width: vars.$sidebar-width;
+  height: 100%;
+
+  padding: vars.$spacing-md;
+
+  background-color:
+    var(--mat-sys-surface-container-low);
+
+  border-right: 1px solid
+    var(--mat-sys-outline-variant);
+}
+
+a {
+  border-radius: vars.$radius-md;
+  margin-bottom: vars.$spacing-xs;
+}
+
+a.active {
+  background-color:
+    var(--mat-sys-secondary-container);
+
+  color:
+    var(--mat-sys-on-secondary-container);
+}

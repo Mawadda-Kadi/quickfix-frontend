@@ -1,0 +1,30 @@
+<mat-toolbar class="quickfix-header">
+
+  <div class="brand">
+    <strong>IQVIA QuickFix</strong>
+
+    <span class="subtitle">
+      IT-Helpdesk- und Ticketsystem
+    </span>
+  </div>
+
+  <span class="spacer"></span>
+
+  <button
+    mat-icon-button
+    type="button"
+    (click)="themeService.toggleTheme()"
+    [attr.aria-label]="
+      themeService.theme() === 'light'
+        ? 'Dark Mode aktivieren'
+        : 'Light Mode aktivieren'
+    "
+  >
+    @if (themeService.theme() === 'light') {
+    🌙
+    } @else {
+    ☀️
+    }
+  </button>
+
+</mat-toolbar>

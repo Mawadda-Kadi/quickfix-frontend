@@ -89,6 +89,12 @@
     (change)="onFilesSelected($event)"
   >
 
+  @if (uploadError) {
+  <p>
+    {{ uploadError }}
+  </p>
+  }
+
   @if (selectedFiles.length > 0) {
 
   <p>

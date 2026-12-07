@@ -1,0 +1,42 @@
+@use '../../../../styles/variables' as vars;
+
+.quickfix-header {
+  min-height: vars.$header-height;
+  padding: 0 vars.$spacing-lg;
+
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+
+  border-bottom: 1px solid
+    var(--mat-sys-outline-variant);
+
+  box-shadow: vars.$shadow-sm;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: vars.$spacing-lg;
+}
+
+.brand-name {
+  font-size: vars.$font-size-lg;
+  font-weight: 600;
+
+  color: var(--mat-sys-primary);
+}
+
+.brand-subtitle {
+  font-size: vars.$font-size-sm;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: vars.$spacing-sm;
+}

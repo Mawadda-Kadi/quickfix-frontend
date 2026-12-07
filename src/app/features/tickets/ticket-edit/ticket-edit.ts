@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 
 import { TicketService } from '../ticket.service';
 import { TicketResponse, UpdateTicketRequest, TicketStatus, Category, Priority } from '../ticket.model';
@@ -11,9 +11,15 @@ import { AttachmentComponent } from '../attachments/attachment';
 import { TicketHistoryComponent } from '../history/ticket-history';
 import { CommentComponent } from '../comments/comment';
 import { AuthService } from '../../../core/auth/auth.service';
-import { StatusLabelPipe } from '../../../shared/pipes/status-label.pipe';
-import { PriorityLabelPipe } from '../../../shared/pipes/priority-label.pipe';
-import { CategoryLabelPipe } from '../../../shared/pipes/category-label.pipe';
+import { HasUnsavedChanges } from '../../../core/guards/unsaved-changes.guard';
+
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+
 
 @Component({
   selector: 'app-ticket-edit',
@@ -21,18 +27,21 @@ import { CategoryLabelPipe } from '../../../shared/pipes/category-label.pipe';
   imports: [
     FormsModule,
     RouterLink,
-    StatusLabelPipe,
-    PriorityLabelPipe,
-    CategoryLabelPipe,
-    DatePipe,
     AttachmentComponent,
     CommentComponent,
-    TicketHistoryComponent
+    TicketHistoryComponent,
+
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatDividerModule
   ],
   templateUrl: './ticket-edit.html',
   styleUrl: './ticket-edit.scss'
 })
-export class TicketEditComponent implements OnInit {
+export class TicketEditComponent implements OnInit, HasUnsavedChanges {
 
   ticket = signal<TicketResponse | null>(null);
   editTitle = '';
@@ -225,6 +234,81 @@ export class TicketEditComponent implements OnInit {
     return isAdmin || isCreator || isAssignedSupport;
   }
 
+  canSelectStatus(status: TicketStatus): boolean {
+
+    const currentStatus = this.ticket()?.status;
+
+    if (!currentStatus) {
+      return false;
+    }
+
+    // Current status can always remain selected
+    if (status === currentStatus) {
+      return true;
+    }
+
+    switch (currentStatus) {
+
+      case 'OPEN':
+        return (status === 'IN_PROGRESS' && this.assignedSupportIds.length > 0);
+
+      case 'IN_PROGRESS':
+        return (status === 'OPEN' || status === 'RESOLVED');
+
+      case 'RESOLVED':
+        return (status === 'OPEN' || status === 'CLOSED');
+
+      case 'CLOSED':
+        return false;
+    }
+  }
+
+  changeStatus(status: TicketStatus): void {
+
+    if (!this.canSelectStatus(status)) {
+      return;
+    }
+
+    this.editStatus = status;
+
+    // OPEN tickets must not have assigned support
+    if (status === 'OPEN') {
+      this.assignedSupportIds = [];
+    }
+  }
+
+  hasChanges(): boolean {
+
+    const currentTicket = this.ticket();
+
+    if (!currentTicket) {
+      return false;
+    }
+
+    const currentSupportIds = currentTicket.assignedSupports.map(support => support.id);
+
+    const supportChanged = currentSupportIds.length !== this.assignedSupportIds.length
+      ||
+      currentSupportIds.some(id => !this.assignedSupportIds.includes(id));
+
+    return (
+      this.editTitle.trim() !== currentTicket.title
+      ||
+      this.editDescription !== currentTicket.description
+      ||
+      this.editCategory !== currentTicket.category
+      ||
+      this.editPriority !== currentTicket.priority
+      ||
+      this.editStatus !== currentTicket.status
+      ||
+      supportChanged
+      ||
+      this.newFiles.length > 0
+      ||
+      this.attachmentIdsToDelete.length > 0
+    );
+  }
 
   saveTicket(): void {
 
@@ -256,6 +340,16 @@ export class TicketEditComponent implements OnInit {
     this.ticketService.updateTicket(currentTicket.id, request, this.newFiles).subscribe({
         next: updatedTicket => {
           this.ticket.set(updatedTicket);
+
+          // before navigating, reset the draft
+          this.editTitle = updatedTicket.title;
+          this.editDescription = updatedTicket.description;
+          this.editCategory = updatedTicket.category;
+          this.editPriority = updatedTicket.priority;
+          this.editStatus = updatedTicket.status;
+          this.assignedSupportIds = updatedTicket.assignedSupports.map(support => support.id);
+          this.newFiles = [];
+          this.attachmentIdsToDelete = [];
           this.updateLoading.set(false);
 
           this.router.navigate(['/tickets', updatedTicket.id]);
@@ -263,9 +357,48 @@ export class TicketEditComponent implements OnInit {
 
         error: error => {
           console.error('Fehler beim Aktualisieren des Tickets:', error);
-          this.updateError = 'Das Ticket konnte nicht aktualisiert werden.';
+          this.updateError = this.getErrorMessage(error);
           this.updateLoading.set(false);
         }
     });
+  }
+
+  isClosed(): boolean {
+    return this.ticket()?.status === 'CLOSED';
+  }
+
+  // ------------------ Die Hilfsmethoden ------------------
+
+  private getErrorMessage(error: unknown): string {
+
+    if (error instanceof HttpErrorResponse) {
+
+      if (
+        error.error &&
+        typeof error.error === 'object' &&
+        'message' in error.error &&
+        typeof error.error.message === 'string'
+      ) {
+        return error.error.message;
+      }
+
+      if (typeof error.error === 'string') {
+        return error.error;
+      }
+
+      if (error.status === 403) {
+        return 'Sie haben keine Berechtigung für diese Aktion.';
+      }
+
+      if (error.status === 404) {
+        return 'Das Ticket wurde nicht gefunden.';
+      }
+
+      if (error.status === 0) {
+        return 'Der Server ist nicht erreichbar.';
+      }
+    }
+
+    return 'Das Ticket konnte nicht aktualisiert werden.';
   }
 }

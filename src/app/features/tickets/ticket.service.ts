@@ -26,38 +26,6 @@ export class TicketService {
     return this.http.post<TicketResponse>(this.apiUrl, request);
   }
 
-  assignSupport(ticketId: number, assignedSupportId: number): Observable<TicketResponse> {
-    return this.http.patch<TicketResponse>(
-      `${this.apiUrl}/${ticketId}/assign`, null,
-      {params: { assignedSupportId }}
-    );
-  }
-
-  removeSupport(ticketId: number, supportUserId: number): Observable<TicketResponse> {
-    return this.http.patch<TicketResponse>(
-        `${this.apiUrl}/${ticketId}/remove-support`, null,
-        {params: {supportUserId}}
-    );
-  }
-
-  resolveTicket(ticketId: number): Observable<TicketResponse> {
-    return this.http.patch<TicketResponse>(
-      `${this.apiUrl}/${ticketId}/resolve`, null
-    );
-  }
-
-  reopenTicket(ticketId: number): Observable<TicketResponse> {
-    return this.http.patch<TicketResponse>(
-      `${this.apiUrl}/${ticketId}/reopen`, null
-    );
-  }
-
-  closeTicket(ticketId: number): Observable<TicketResponse> {
-    return this.http.patch<TicketResponse>(
-      `${this.apiUrl}/${ticketId}/close`, null
-    );
-  }
-
   updateTicket(
     ticketId: number, request: UpdateTicketRequest, files: File[]): Observable<TicketResponse> {
 
